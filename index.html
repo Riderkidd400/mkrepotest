@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShopZone - Online Shopping</title>
+<style>
+  * { box-sizing: border-box; font-family: Arial, sans-serif; }
+  body { margin: 0; background: #eaeded; }
+  header { background: #131921; color: #fff; padding: 14px 20px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  header .logo { font-size: 24px; font-weight: bold; }
+  header .logo span { color: #febd69; }
+  header input[type="text"] { flex: 1; min-width: 180px; padding: 10px; border: none; border-radius: 4px; }
+  header .cart { font-weight: bold; }
+  nav { background: #232f3e; color: #fff; padding: 9px 20px; font-size: 14px; }
+  nav span { margin-right: 18px; cursor: pointer; }
+  form#productsPage { max-width: 1280px; margin: 20px auto; padding: 0 16px; }
+  .products { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+  .product { background: #fff; padding: 16px; border-radius: 6px; display: flex; flex-direction: column; gap: 6px; }
+  .product-image { background: #f3f3f3; height: 150px; display: flex; align-items: center; justify-content: center; color: #888; border-radius: 4px; }
+  .product-name { font-size: 16px; margin: 6px 0 0; }
+  .product-rating { color: #e67a00; margin: 0; font-size: 14px; }
+  .product-price { font-size: 20px; font-weight: bold; margin: 0; }
+  .product-desc { color: #555; font-size: 13px; margin: 0; flex: 1; }
+  .addon-label { font-size: 13px; color: #333; }
+  .product button { background: #ffd814; border: 1px solid #fcd200; border-radius: 20px; padding: 9px; cursor: pointer; font-size: 14px; }
+  .product button:hover { background: #f7ca00; }
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #131921; color: #fff; padding: 12px 20px; border-radius: 6px; display: none; }
+
+  .page { display: none; max-width: 900px; margin: 20px auto; padding: 0 16px; }
+  .page.active { display: block; }
+  .card { background:#fff; border-radius:6px; padding:20px; }
+  .cart-item { display:flex; justify-content:space-between; gap:14px; padding:14px 0; border-bottom:1px solid #ddd; flex-wrap:wrap; }
+  .item-name { font-weight:bold; }
+  .item-meta { color:#555; font-size:13px; margin-top:4px; }
+  .item-price { font-weight:bold; font-size:18px; }
+  .total { text-align:right; font-size:20px; font-weight:bold; padding:16px 0; }
+  .big-btn { background:#ffd814; border:1px solid #fcd200; border-radius:20px; padding:11px 26px; cursor:pointer; font-size:15px; }
+  .big-btn:hover { background:#f7ca00; }
+  .remove { background:#fff; border:1px solid #ccc; border-radius:20px; padding:6px 14px; font-size:13px; cursor:pointer; }
+  #cardNumber { width:100%; padding:12px; font-size:16px; border:1px solid #aaa; border-radius:4px; margin:8px 0 16px; }
+  #response { margin-top:18px; padding:14px; border-radius:6px; display:none; font-weight:bold; }
+  #response.success { display:block; background:#e6f4ea; color:#137333; border:1px solid #34a853; }
+  #response.failure { display:block; background:#fce8e6; color:#a50e0e; border:1px solid #d93025; }
+  .empty { color:#555; padding:20px 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" style="cursor:pointer" onclick="showPage('productsPage')">shop<span>zone</span></div>
+  <input type="text" name="search" id="search" placeholder="Search products">
+  <a class="cart" id="cartLink" href="#" onclick="showPage('cartPage'); return false;" style="color:#fff;text-decoration:none">Cart (<span id="cartCount">0</span>)</a>
+</header>
+<nav>
+  <span>All</span><span>Electronics</span><span>Fashion</span><span>Home &amp; Kitchen</span><span>Sports</span><span>Books</span>
+</nav>
+<form onsubmit="return false" id="productsPage" class="page active" style="max-width:1280px">
+  <h1>Today's Deals</h1>
+  <ul class="products">
+    <li class="product" id="product-1">
+      <div class="product-image">Product 1</div>
+      <h2 class="product-name">Wireless Bluetooth Headphones</h2>
+      <p class="product-rating">4.5 ★★★★☆</p>
+      <p class="product-price">₹1,999</p>
+      <p class="product-desc">Noise cancellation, 40-hour battery</p>
+      <label class="addon-label">
+        <input type="checkbox" name="addon" id="addon" value="addon-1"> Add gift wrap (add-on)
+      </label>
+      <button type="button" name="addToCart" id="addToCart" value="product-1" onclick="addToCart(this)">Add to Cart</button>
+    </li>
+    <li class="product" id="product-2">
+      <div class="product-image">Product 2</div>
+      <h2 class="product-name">Smart Watch Series 5</h2>
+      <p class="product-rating">4.4 ★★★★☆</p>
+      <p class="product-price">₹3,499</p>
+      <p class="product-desc">Heart-rate tracking, AMOLED display</p>
+      <label class="addon-label">
+        <input type="checkbox" name="addon" id="addon" value="addon-2"> Add gift wrap (add-on)
+      </label>
+      <button type="button" name="addToCart" id="addToCart" value="product-2" onclick="addToCart(this)">Add to Cart</button>
+    </li>
+    <li class="product" id="product-3">
+      <div class="product-image">Product 3</div>
+      <h2 class="product-name">Running Shoes</h2>
+      <p class="product-rating">4.3 ★★★★☆</p>
+      <p class="product-price">₹2,299</p>
+      <p class="product-desc">Lightweight breathable mesh</p>
+      <label class="addon-label">
+        <input type="checkbox" name="addon" id="addon" value="addon-3"> Add gift wrap (add-on)
+      </label>
+      <button type="button" name="addToCart" id="addToCart" value="product-3" onclick="addToCart(this)">Add to Cart</button>
+    </li>
+    <li class="product" id="product-4">
+      <div class="product-image">Product 4</div>
+      <h2 class="product-name">Cotton T-Shirt (Pack of 3)</h2>
+      <p class="product-rating">4.2 ★★★★☆</p>
+      <p class="product-price">₹899</p>
+      <p class="product-desc">100% cotton, regular fit</p>
+      <label class="addon-label">
+        <input type="checkbox" name="addon" id="addon" value="addon-4"> Add gift wrap (add-on)
+      </label>
+      <button type="button" name="addToCart" id="addToCart" value="product-4" onclick="addToCart(this)">Add to Cart</button>
+    </li>
+    <li class="product" id="product-5">
+      <div class="product-image">Product 5</div>
+      <h2 class="product-name">Stainless Steel Water Bottle 1L</h2>
+      <p class="product-rating">4.6 ★★★★☆</p>
+      <p class="product-price">₹499</p>
+      <p class="product-desc">Keeps drinks cold for 24 hours</p>
+      <label class="addon-label">
+        <input type="checkbox" name="addon" id="addon" value="addon-5"> Add gift wrap (add-on)
+      </label>
+      <button type="button" name="addToCart" id="addToCart" value="product-5" onclick="addToCart(this)">Add to Cart</button>
+    </li>
+    <li class="product" id="product-6">
+      <div class="product-image">Product 6</div>
+      <h2 class="product-name">Laptop Backpack 15.6 inch</h2>
+      <p class="product-rating">4.5 ★★★★☆</p>
+      <p class="product-price">₹1,499</p>
+      <p class="product-desc">Water-resistant, padded compartment</p>
+      <label class="addon-label">
+        <input type="checkbox" name="addon" id="addon" value="addon-6"> Add gift wrap (add-on)
+      </label>
+      <button type="button" name="addToCart" id="addToCart" value="product-6" onclick="addToCart(this)">Add to Cart</button>
+    </li>
+    <li class="product" id="product-7">
+      <div class="product-image">Product 7</div>
+      <h2 class="product-name">Electric Kettle 1.8L</h2>
+      <p class="product-rating">4.4 ★★★★☆</p>
+      <p class="product-price">₹1,199</p>
+      <p class="product-desc">Auto shut-off, fast boil</p>
+      <label class="addon-label">
+        <input type="checkbox" name="addon" id="addon" value="addon-7"> Add gift wrap (add-on)
+      </label>
+      <button type="button" name="addToCart" id="addToCart" value="product-7" onclick="addToCart(this)">Add to Cart</button>
+    </li>
+    <li class="product" id="product-8">
+      <div class="product-image">Product 8</div>
+      <h2 class="product-name">LED Desk Lamp</h2>
+      <p class="product-rating">4.3 ★★★★☆</p>
+      <p class="product-price">₹799</p>
+      <p class="product-desc">3 brightness levels, USB charging</p>
+      <label class="addon-label">
+        <input type="checkbox" name="addon" id="addon" value="addon-8"> Add gift wrap (add-on)
+      </label>
+      <button type="button" name="addToCart" id="addToCart" value="product-8" onclick="addToCart(this)">Add to Cart</button>
+    </li>
+    <li class="product" id="product-9">
+      <div class="product-image">Product 9</div>
+      <h2 class="product-name">Yoga Mat 6mm</h2>
+      <p class="product-rating">4.5 ★★★★☆</p>
+      <p class="product-price">₹699</p>
+      <p class="product-desc">Anti-skid, extra thick cushioning</p>
+      <label class="addon-label">
+        <input type="checkbox" name="addon" id="addon" value="addon-9"> Add gift wrap (add-on)
+      </label>
+      <button type="button" name="addToCart" id="addToCart" value="product-9" onclick="addToCart(this)">Add to Cart</button>
+    </li>
+    <li class="product" id="product-10">
+      <div class="product-image">Product 10</div>
+      <h2 class="product-name">Bluetooth Speaker</h2>
+      <p class="product-rating">4.6 ★★★★☆</p>
+      <p class="product-price">₹1,799</p>
+      <p class="product-desc">Deep bass, 12-hour playtime</p>
+      <label class="addon-label">
+        <input type="checkbox" name="addon" id="addon" value="addon-10"> Add gift wrap (add-on)
+      </label>
+      <button type="button" name="addToCart" id="addToCart" value="product-10" onclick="addToCart(this)">Add to Cart</button>
+    </li>
+    <li class="product" id="product-11">
+      <div class="product-image">Product 11</div>
+      <h2 class="product-name">Ceramic Dinner Set (16 Pieces)</h2>
+      <p class="product-rating">4.4 ★★★★☆</p>
+      <p class="product-price">₹2,499</p>
+      <p class="product-desc">Microwave and dishwasher safe</p>
+      <label class="addon-label">
+        <input type="checkbox" name="addon" id="addon" value="addon-11"> Add gift wrap (add-on)
+      </label>
+      <button type="button" name="addToCart" id="addToCart" value="product-11" onclick="addToCart(this)">Add to Cart</button>
+    </li>
+    <li class="product" id="product-12">
+      <div class="product-image">Product 12</div>
+      <h2 class="product-name">Air Fryer 4.5L</h2>
+      <p class="product-rating">4.7 ★★★★☆</p>
+      <p class="product-price">₹5,999</p>
+      <p class="product-desc">8 preset menus, digital display</p>
+      <label class="addon-label">
+        <input type="checkbox" name="addon" id="addon" value="addon-12"> Add gift wrap (add-on)
+      </label>
+      <button type="button" name="addToCart" id="addToCart" value="product-12" onclick="addToCart(this)">Add to Cart</button>
+    </li>
+    <li class="product" id="product-13">
+      <div class="product-image">Product 13</div>
+      <h2 class="product-name">Sunglasses UV400</h2>
+      <p class="product-rating">4.2 ★★★★☆</p>
+      <p class="product-price">₹999</p>
+      <p class="product-desc">Polarized lenses, metal frame</p>
+      <label class="addon-label">
+        <input type="checkbox" name="addon" id="addon" value="addon-13"> Add gift wrap (add-on)
+      </label>
+      <button type="button" name="addToCart" id="addToCart" value="product-13" onclick="addToCart(this)">Add to Cart</button>
+    </li>
+    <li class="product" id="product-14">
+      <div class="product-image">Product 14</div>
+      <h2 class="product-name">Hair Dryer 1800W</h2>
+      <p class="product-rating">4.3 ★★★★☆</p>
+      <p class="product-price">₹1,299</p>
+      <p class="product-desc">2 speed settings, cool shot</p>
+      <label class="addon-label">
+        <input type="checkbox" name="addon" id="addon" value="addon-14"> Add gift wrap (add-on)
+      </label>
+      <button type="button" name="addToCart" id="addToCart" value="product-14" onclick="addToCart(this)">Add to Cart</button>
+    </li>
+    <li class="product" id="product-15">
+      <div class="product-image">Product 15</div>
+      <h2 class="product-name">Office Chair Ergonomic</h2>
+      <p class="product-rating">4.5 ★★★★☆</p>
+      <p class="product-price">₹8,999</p>
+      <p class="product-desc">Lumbar support, adjustable height</p>
+      <label class="addon-label">
+        <input type="checkbox" name="addon" id="addon" value="addon-15"> Add gift wrap (add-on)
+      </label>
+      <button type="button" name="addToCart" id="addToCart" value="product-15" onclick="addToCart(this)">Add to Cart</button>
+    </li>
+    <li class="product" id="product-16">
+      <div class="product-image">Product 16</div>
+      <h2 class="product-name">Mechanical Keyboard RGB</h2>
+      <p class="product-rating">4.6 ★★★★☆</p>
+      <p class="product-price">₹2,999</p>
+      <p class="product-desc">Hot-swappable switches</p>
+      <label class="addon-label">
+        <input type="checkbox" name="addon" id="addon" value="addon-16"> Add gift wrap (add-on)
+      </label>
+      <button type="button" name="addToCart" id="addToCart" value="product-16" onclick="addToCart(this)">Add to Cart</button>
+    </li>
+    <li class="product" id="product-17">
+      <div class="product-image">Product 17</div>
+      <h2 class="product-name">Wireless Mouse</h2>
+      <p class="product-rating">4.4 ★★★★☆</p>
+      <p class="product-price">₹899</p>
+      <p class="product-desc">Silent clicks, 2.4GHz receiver</p>
+      <label class="addon-label">
+        <input type="checkbox" name="addon" id="addon" value="addon-17"> Add gift wrap (add-on)
+      </label>
+      <button type="button" name="addToCart" id="addToCart" value="product-17" onclick="addToCart(this)">Add to Cart</button>
+    </li>
+    <li class="product" id="product-18">
+      <div class="product-image">Product 18</div>
+      <h2 class="product-name">Cotton Bedsheet King Size</h2>
+      <p class="product-rating">4.3 ★★★★☆</p>
+      <p class="product-price">₹1,099</p>
+      <p class="product-desc">144 TC, 2 pillow covers</p>
+      <label class="addon-label">
+        <input type="checkbox" name="addon" id="addon" value="addon-18"> Add gift wrap (add-on)
+      </label>
+      <button type="button" name="addToCart" id="addToCart" value="product-18" onclick="addToCart(this)">Add to Cart</button>
+    </li>
+    <li class="product" id="product-19">
+      <div class="product-image">Product 19</div>
+      <h2 class="product-name">Mixer Grinder 750W</h2>
+      <p class="product-rating">4.5 ★★★★☆</p>
+      <p class="product-price">₹3,799</p>
+      <p class="product-desc">3 jars, stainless steel blades</p>
+      <label class="addon-label">
+        <input type="checkbox" name="addon" id="addon" value="addon-19"> Add gift wrap (add-on)
+      </label>
+      <button type="button" name="addToCart" id="addToCart" value="product-19" onclick="addToCart(this)">Add to Cart</button>
+    </li>
+    <li class="product" id="product-20">
+      <div class="product-image">Product 20</div>
+      <h2 class="product-name">Fitness Dumbbell Set 10kg</h2>
+      <p class="product-rating">4.6 ★★★★☆</p>
+      <p class="product-price">₹1,599</p>
+      <p class="product-desc">Adjustable plates, anti-roll design</p>
+      <label class="addon-label">
+        <input type="checkbox" name="addon" id="addon" value="addon-20"> Add gift wrap (add-on)
+      </label>
+      <button type="button" name="addToCart" id="addToCart" value="product-20" onclick="addToCart(this)">Add to Cart</button>
+    </li>
+  </ul>
+</form>
+
+<section id="cartPage" class="page">
+  <h1>Shopping Cart</h1>
+  <div class="card">
+    <div id="cartItems"></div>
+    <div class="total" id="cartTotal"></div>
+    <button type="button" class="big-btn" name="purchase" id="purchase" onclick="purchase()">Purchase</button>
+  </div>
+</section>
+<section id="paymentPage" class="page">
+  <h1>Payment</h1>
+  <div class="card">
+    <p id="payTotal"></p>
+    <label for="cardNumber"><b>Card Number</b></label>
+    <input type="text" name="cardNumber" id="cardNumber" placeholder="Enter card number">
+    <button type="button" class="big-btn" name="pay" id="pay" onclick="pay()">Pay</button>
+    <div id="response"></div>
+  </div>
+</section>
+<div id="toast"></div>
+<script>
+  function getCart() { try { return JSON.parse(localStorage.getItem('cart') || '[]'); } catch(e) { return []; } }
+  function updateCartCount() {
+    var count = getCart().reduce(function(sum, item) { return sum + item.quantity; }, 0);
+    document.getElementById('cartCount').textContent = count;
+  }
+  function addToCart(button) {
+    var product = button.closest('.product');
+    var name = product.querySelector('.product-name').textContent;
+    var price = parseInt(product.querySelector('.product-price').textContent.replace(/[^0-9]/g, ''), 10);
+    var addon = product.querySelector('input[name="addon"]');
+    var cart = getCart();
+    var existing = cart.find(function(item) { return item.id === button.value && item.addon === (addon.checked ? addon.value : ''); });
+    if (existing) { existing.quantity++; }
+    else { cart.push({ id: button.value, name: name, price: price, quantity: 1, addon: addon.checked ? addon.value : '' }); }
+    localStorage.setItem('cart', JSON.stringify(cart));
+    updateCartCount();
+    var toast = document.getElementById('toast');
+    toast.textContent = name + ' added to cart' + (addon.checked ? ' with gift wrap (' + addon.value + ')' : '');
+    toast.style.display = 'block';
+    setTimeout(function() { toast.style.display = 'none'; }, 2200);
+  }
+
+  function showPage(pageId) {
+    ['productsPage','cartPage','paymentPage'].forEach(function(id) {
+      document.getElementById(id).classList.toggle('active', id === pageId);
+    });
+    if (pageId === 'cartPage') renderCart();
+    if (pageId === 'paymentPage') {
+      var total = getCart().reduce(function(sum, item) { return sum + item.price * item.quantity; }, 0);
+      document.getElementById('payTotal').textContent =
+        total > 0 ? 'Amount to pay: \u20B9' + total.toLocaleString('en-IN') : '';
+    }
+    window.scrollTo(0, 0);
+  }
+  function renderCart() {
+    var cart = getCart();
+    var container = document.getElementById('cartItems');
+    container.innerHTML = '';
+    if (cart.length === 0) {
+      container.innerHTML = '<p class="empty">Your cart is empty.</p>';
+      document.getElementById('cartTotal').textContent = '';
+      document.getElementById('purchase').disabled = true;
+      return;
+    }
+    document.getElementById('purchase').disabled = false;
+    var total = 0;
+    cart.forEach(function(item, index) {
+      total += item.price * item.quantity;
+      var row = document.createElement('div');
+      row.className = 'cart-item';
+      row.innerHTML =
+        '<div><div class="item-name">' + item.name + '</div>' +
+        '<div class="item-meta">Quantity: ' + item.quantity +
+        (item.addon ? ' | Add-on: gift wrap (' + item.addon + ')' : '') + '</div>' +
+        '<button type="button" class="remove" onclick="removeItem(' + index + ')">Remove</button></div>' +
+        '<div class="item-price">\u20B9' + (item.price * item.quantity).toLocaleString('en-IN') + '</div>';
+      container.appendChild(row);
+    });
+    document.getElementById('cartTotal').textContent = 'Total: \u20B9' + total.toLocaleString('en-IN');
+  }
+  function removeItem(index) {
+    var cart = getCart();
+    cart.splice(index, 1);
+    localStorage.setItem('cart', JSON.stringify(cart));
+    updateCartCount();
+    renderCart();
+  }
+  function purchase() { showPage('paymentPage'); }
+
+  // ===== Sample card database =====
+  // In a real app this data would come from a server/database.
+  // Here it is a sample database inside the page itself.
+  var cardDatabase = [
+    { number: '123456789', status: 'valid' },
+    { number: '0495959',   status: 'invalid' },
+    { number: 'CD78844',   status: 'invalid' },
+    { number: '987654321', status: 'invalid' }
+  ];
+  function findCard(cardNumber) {
+    for (var i = 0; i < cardDatabase.length; i++) {
+      if (cardDatabase[i].number === cardNumber) return cardDatabase[i];
+    }
+    return null;
+  }
+  function pay() {
+    var cardNumber = document.getElementById('cardNumber').value.trim();
+    var response = document.getElementById('response');
+    var card = findCard(cardNumber);
+    var valid = card !== null && card.status === 'valid';
+    if (valid) {
+      response.className = 'success';
+      response.textContent = 'Payment successful. Thank you for your purchase!';
+      localStorage.removeItem('cart');
+      updateCartCount();
+    } else {
+      response.className = 'failure';
+      response.textContent = 'Payment failed: invalid card number. Please try again.';
+    }
+  }
+  updateCartCount();
+</script>
+</body>
+</html>
